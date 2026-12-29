@@ -312,8 +312,8 @@ const i18n = {
         const act = p.getAttribute('data-action');
         if (act === 'work') location.hash = '#work';
         else if (act === 'contact') location.hash = '#contact';
-        else if (act === 'lab') document.getElementById('labModal').classList.add('open');
-        else if (act === 'experience') document.getElementById('expModal').classList.add('open');
+        else if (act === 'lab') openModal(labModal);
+        else if (act === 'experience') openModal(expModal);
       });
     });
 
@@ -335,13 +335,27 @@ const i18n = {
     const projectModal = document.getElementById('projectModal');
     const socialModal = document.getElementById('socialModal');
 
+    function openModal(modal) {
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      const firstFocusable = modal.querySelector('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (firstFocusable) setTimeout(() => firstFocusable.focus(), 40);
+    }
+
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
     const cmdItems = [
       { label: 'Work', hint: 'Section', action: () => location.hash = '#work' },
       { label: 'About', hint: 'Section', action: () => location.hash = '#about' },
       { label: 'Services', hint: 'Websites · Platforms · Stores', action: () => location.hash = '#services' },
       { label: 'How I build', hint: '04 Steps', action: () => location.hash = '#process' },
-      { label: 'Lab (Type & Light)', hint: 'Room', action: () => labModal.classList.add('open') },
-      { label: 'Experience', hint: 'Room', action: () => expModal.classList.add('open') },
+      { label: 'Lab (Type & Light)', hint: 'Room', action: () => openModal(labModal) },
+      { label: 'Experience', hint: 'Room', action: () => openModal(expModal) },
       { label: 'Contact', hint: 'Section', action: () => location.hash = '#contact' },
       { label: 'Qismati PRO — Live Site', hint: 'Project', action: () => window.open('https://dkiouak01.github.io/qismati-pro/', '_blank', 'noopener,noreferrer') },
       { label: 'Hadchi Li Wqa3 M3aya — Live Site', hint: 'Project', action: () => window.open('https://dkiouak01.github.io/radio-live/', '_blank', 'noopener,noreferrer') },
@@ -360,13 +374,13 @@ const i18n = {
         ? filtered.map((it, i) => `<button type="button" data-ci="${i}" class="w-full px-3.5 py-2.5 rounded-xl flex justify-between text-xs ${i === cmdIdx ? 'bg-[#f59e0b] text-[#090d12] font-bold' : 'text-white hover:bg-white/5'}"><span>${it.label}</span><span class="mono opacity-70">${it.hint}</span></button>`).join('')
         : '<div class="p-4 text-center mono text-xs text-[#8ea0b5]">Nothing matches.</div>';
       cmdList.querySelectorAll('[data-ci]').forEach(b => b.addEventListener('click', () => {
-        cmdModal.classList.remove('open');
+        closeModal(cmdModal);
         filtered[Number(b.getAttribute('data-ci'))].action();
       }));
     }
 
-    document.getElementById('openCmdBtn').addEventListener('click', () => { cmdInput.value = ''; cmdIdx = 0; renderCmd(); cmdModal.classList.add('open'); setTimeout(() => cmdInput.focus(), 60); });
-    document.getElementById('closeCmdBtn').addEventListener('click', () => cmdModal.classList.remove('open'));
+    document.getElementById('openCmdBtn').addEventListener('click', () => { cmdInput.value = ''; cmdIdx = 0; renderCmd(); openModal(cmdModal); setTimeout(() => cmdInput.focus(), 60); });
+    document.getElementById('closeCmdBtn').addEventListener('click', () => closeModal(cmdModal));
     cmdInput.addEventListener('input', () => { cmdIdx = 0; renderCmd(); });
 
     const openMenuBtn = document.getElementById('openMenuBtn');
@@ -386,11 +400,11 @@ const i18n = {
       if (event.target === menuModal) closeMenu();
     });
     document.querySelectorAll('.menu-nav-link').forEach(link => link.addEventListener('click', closeMenu));
-    document.getElementById('menuLabBtn').addEventListener('click', () => { closeMenu(); labModal.classList.add('open'); });
+    document.getElementById('menuLabBtn').addEventListener('click', () => { closeMenu(); openModal(labModal); });
 
-    document.getElementById('openLabNavBtn').addEventListener('click', () => labModal.classList.add('open'));
-    document.getElementById('closeLabBtn').addEventListener('click', () => labModal.classList.remove('open'));
-    document.getElementById('closeExpBtn').addEventListener('click', () => expModal.classList.remove('open'));
+    document.getElementById('openLabNavBtn').addEventListener('click', () => openModal(labModal));
+    document.getElementById('closeLabBtn').addEventListener('click', () => closeModal(labModal));
+    document.getElementById('closeExpBtn').addEventListener('click', () => closeModal(expModal));
 
     document.querySelectorAll('.open-project-modal').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -400,10 +414,10 @@ const i18n = {
         document.getElementById('modalProjectDesc').textContent = p.desc;
         document.getElementById('modalProjectLink').href = p.url;
         document.getElementById('modalProjectHighlights').innerHTML = p.highlights.map(h => `<li class="flex gap-2"><span class="text-[#f59e0b] font-bold">✓</span><span>${h}</span></li>`).join('');
-        projectModal.classList.add('open');
+        openModal(projectModal);
       });
     });
-    document.getElementById('closeProjectModalBtn').addEventListener('click', () => projectModal.classList.remove('open'));
+    document.getElementById('closeProjectModalBtn').addEventListener('click', () => closeModal(projectModal));
 
     function openSocials(key) {
       const saved = loadSocials();
@@ -411,7 +425,7 @@ const i18n = {
         const socialKey = input.getAttribute('data-social-input');
         input.value = saved[socialKey] || HARDCODED_SOCIALS[socialKey] || '';
       });
-      socialModal.classList.add('open');
+      openModal(socialModal);
       socialModal.setAttribute('aria-hidden', 'false');
       if (key) {
         const input = document.querySelector(`[data-social-input="${key}"]`);
@@ -423,7 +437,7 @@ const i18n = {
       const b = e.target.closest('[data-open-social]');
       if (b) openSocials(b.getAttribute('data-open-social'));
     });
-    document.getElementById('closeSocialModalBtn').addEventListener('click', () => socialModal.classList.remove('open'));
+    document.getElementById('closeSocialModalBtn').addEventListener('click', () => closeModal(socialModal));
     document.getElementById('socialForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const out = {};
@@ -450,7 +464,7 @@ const i18n = {
         return;
       }
       renderSocialPills();
-      socialModal.classList.remove('open');
+      closeModal(socialModal);
       socialModal.setAttribute('aria-hidden', 'true');
       showToast(i18n[currentLang].toastSaved);
     });
@@ -458,9 +472,27 @@ const i18n = {
     [cmdModal, labModal, expModal, projectModal, socialModal].forEach(modal => modal.addEventListener('click', (event) => { if (event.target === modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); } }));
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        const activeModal = [menuModal, cmdModal, labModal, expModal, projectModal, socialModal].find(modal => modal.classList.contains('open'));
+        if (activeModal) {
+          const focusable = Array.from(activeModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+            .filter(element => element.getClientRects().length > 0);
+          if (focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        cmdModal.classList.contains('open') ? cmdModal.classList.remove('open') : document.getElementById('openCmdBtn').click();
+        cmdModal.classList.contains('open') ? closeModal(cmdModal) : document.getElementById('openCmdBtn').click();
       } else if (e.key === 'Escape') {
         [cmdModal, labModal, expModal, projectModal, socialModal].forEach(modal => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); });
         closeMenu();
