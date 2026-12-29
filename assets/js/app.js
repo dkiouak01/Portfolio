@@ -426,7 +426,6 @@ const i18n = {
         input.value = saved[socialKey] || HARDCODED_SOCIALS[socialKey] || '';
       });
       openModal(socialModal);
-      socialModal.setAttribute('aria-hidden', 'false');
       if (key) {
         const input = document.querySelector(`[data-social-input="${key}"]`);
         if (input) setTimeout(() => input.focus(), 80);
@@ -469,7 +468,7 @@ const i18n = {
       showToast(i18n[currentLang].toastSaved);
     });
 
-    [cmdModal, labModal, expModal, projectModal, socialModal].forEach(modal => modal.addEventListener('click', (event) => { if (event.target === modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); } }));
+    [cmdModal, labModal, expModal, projectModal, socialModal].forEach(modal => modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(modal); }));
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
@@ -494,7 +493,7 @@ const i18n = {
         e.preventDefault();
         cmdModal.classList.contains('open') ? closeModal(cmdModal) : document.getElementById('openCmdBtn').click();
       } else if (e.key === 'Escape') {
-        [cmdModal, labModal, expModal, projectModal, socialModal].forEach(modal => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); });
+        [cmdModal, labModal, expModal, projectModal, socialModal].forEach(closeModal);
         closeMenu();
       }
     });
@@ -504,10 +503,32 @@ const i18n = {
 
     // Work section now uses a responsive 2-column grid so both projects stay visible.
 
+    const modalLabels = new Map([
+      [cmdModal, 'Command palette'],
+      [menuModal, 'Site navigation'],
+      [labModal, 'Interactive typography lab'],
+      [expModal, 'Experience details'],
+      [projectModal, 'Project details'],
+      [socialModal, 'Social profile links']
+    ]);
+
     [cmdModal, menuModal, labModal, expModal, projectModal, socialModal].forEach(modal => {
       modal.setAttribute('aria-hidden', 'true');
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', modalLabels.get(modal));
+    });
+
+    document.querySelectorAll('[data-social-input]').forEach(input => {
+      input.addEventListener('input', () => input.setCustomValidity(''));
+    });
+
+    const preloader = document.getElementById('preloader');
+    preloader.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        preloader.click();
+      }
     });
 
     applyLang('en');
