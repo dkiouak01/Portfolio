@@ -339,11 +339,13 @@
     /* Modals */
     .modal-backdrop {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
     .modal-backdrop.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
     }
     .modal-panel {
@@ -461,6 +463,51 @@
   
 
 /* Accessibility and production polish */
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+html {
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 639px) {
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+
+/* Accessible focus states and reduced-motion support */
 :focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 3px;
